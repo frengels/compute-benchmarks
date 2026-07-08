@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2022-2025 Intel Corporation
+#
+# SPDX-License-Identifier: MIT
+#
+
+"""
+Substitute the first argument with the SYCL compiler name if the compiler is
+acpp or the command line contains -fsycl, otherwise run the command as-is.
+"""
+
+import os
+import subprocess
+import sys
+
+
+def main() -> int:
+    sycl_bin_path = "@SYCL_BIN_PATH@"
+    sycl_compiler = "@SYCL_COMPILER@"
+
+    if sycl_bin_path and os.path.isdir(sycl_bin_path):
+        os.environ["PATH"] = sycl_bin_path + os.pathsep + os.environ.get("PATH", "")
+
+    args = sys.argv[1:]
+
+    if sycl_compiler == "acpp" or "-fsycl" in args:
+        return subprocess.call([sycl_compiler, *args[1:]])
+
+    if not args:
+        return 0
+
+    return subprocess.call(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
