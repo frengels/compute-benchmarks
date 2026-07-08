@@ -25,7 +25,7 @@ static TestResult run(const QueueInOrderMemcpyArguments &arguments, Statistics &
     Sycl sycl{sycl::device{sycl::gpu_selector_v}, useOOQ};
 
     // Create buffers
-    constexpr size_t alignment = 512;
+    constexpr size_t alignment = 128;
     void *source{}, *destination{};
     auto allocateMemory = [&](UsmMemoryPlacement placement) {
         if (placement == UsmMemoryPlacement::Device) {
