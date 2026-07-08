@@ -59,7 +59,11 @@ void *allocateAligned(UsmMemoryPlacement placement, const Sycl &sycl, size_t ali
     case UsmMemoryPlacement::Shared:
         return sycl::aligned_alloc_shared(alignment, size, sycl.queue);
     case UsmMemoryPlacement::NonUsm:
+#ifdef _WIN32
+        return _aligned_malloc(alignment, size);
+#else
         return std::aligned_alloc(alignment, size);
+#endif
     default:
         FATAL_ERROR("Unknown placement");
     }
