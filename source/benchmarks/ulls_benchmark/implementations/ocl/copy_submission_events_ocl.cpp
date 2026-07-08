@@ -11,7 +11,9 @@
 
 #include "definitions/copy_submission_events.h"
 
+#if defined(__i386__) || defined(__x86_64__)
 #include <emmintrin.h>
+#endif
 #include <gtest/gtest.h>
 
 static TestResult run(const CopySubmissionEventsArguments &arguments, Statistics &statistics) {

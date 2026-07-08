@@ -12,7 +12,9 @@
 
 #include "definitions/best_walker_submission.h"
 
+#if defined(__i386__) || defined(__x86_64__)
 #include <emmintrin.h>
+#endif
 #include <gtest/gtest.h>
 
 static TestResult run(const BestWalkerSubmissionArguments &arguments, Statistics &statistics) {

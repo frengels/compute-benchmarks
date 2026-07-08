@@ -10,6 +10,12 @@
 #include <cstdio>
 #include <framework/configuration.h>
 #if defined(__ARM_ARCH)
+#if defined(_WIN32)
+#define _ARM64_ 1
+#define NOMINMAX 1
+// required for _mm_clflush on WoA
+#define SSE2NEON_INCLUDE_WINDOWS_H 1
+#endif
 #include <sse2neon.h>
 #else
 #include <emmintrin.h>

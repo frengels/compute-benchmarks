@@ -11,12 +11,20 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
-#include <emmintrin.h>
 #include <iostream>
 #include <memory>
 #include <numeric>
 #include <string.h>
 #include <vector>
+
+#if defined(__ARM_ARCH)
+#if defined(_WIN32)
+#define SSE2NEON_INCLUDE_WINDOWS_H 1
+#endif
+#include <sse2neon.h>
+#else
+#include <emmintrin.h>
+#endif
 
 #if defined(_WIN32)
 #include <Windows.h>
@@ -127,6 +135,10 @@ void overrideMemoryRandom(std::vector<char> &mem) {
     for (auto &byte : mem) {
         byte = rand();
     }
+}
+
+void _mm_clwb(const void* p) {
+    _mm_clflushopt(p);
 }
 
 template <CachelineFlushOp Op, bool constCachelineSize>
