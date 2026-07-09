@@ -138,5 +138,30 @@ check_symbol_exists(SYS_pidfd_open "sys/syscall.h" HAVE_SYS_PIDFD_OPEN)
 
 include(${CMAKE_MODULE_PATH}/CopyKernels.cmake)
 
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64")
+    find_package(Git REQUIRED)
+
+    include(FetchContent)
+
+    set(SSE2NEON_REPO "https://github.com/DLTcollab/sse2neon" CACHE STRING "sse2neon URL")
+    set(SSE2NEON_TAG "v1.9.1" CACHE STRING "sse2neon tag")
+
+    set(PATCH_FILE ${CMAKE_CURRENT_SOURCE_DIR}/patches/sse2neon.patch)
+
+    FetchContent_Declare(sse2neon
+        GIT_REPOSITORY ${SSE2NEON_REPO}
+        GIT_TAG ${SSE2NEON_TAG}
+        PATCH_COMMAND ${GIT_EXECUTABLE} apply --reverse --check ${PATCH_FILE}
+            || ${GIT_EXECUTABLE} apply ${PATCH_FILE}
+        CONFIGURE_COMMAND ""
+        BUILD_COMMAND ""
+    )
+
+    FetchContent_MakeAvailable(sse2neon)
+
+    add_library(sse2neon INTERFACE)
+    target_include_directories(sse2neon INTERFACE ${sse2neon_SOURCE_DIR})
+endif()
+
 add_subdirectory(source)
 set_directory_properties(PROPERTIES VS_STARTUP_PROJECT ulls_benchmark_ocl)
