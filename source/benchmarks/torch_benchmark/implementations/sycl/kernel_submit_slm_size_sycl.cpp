@@ -25,7 +25,7 @@ bool data_type_equal<float>(float a, float b) {
 }
 
 static void submit_kernel_slm(sycl::queue &q, data_type *out, const std::size_t slm_num) {
-    const size_t wgs = std::min(slm_num, 1024ul);
+    const size_t wgs = std::min(slm_num, std::size_t{1024});
     const size_t wgc = 1;
 
     syclex::nd_launch(q,
