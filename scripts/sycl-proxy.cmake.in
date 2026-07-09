@@ -1,0 +1,90 @@
+#
+# Copyright (C) 2022-2025 Intel Corporation
+#
+# SPDX-License-Identifier: MIT
+#
+
+#[[
+Substitute the first argument with the SYCL compiler name if the compiler is
+acpp or the command line contains -fsycl, otherwise run the command as-is.
+
+This script is intended to be executed with:
+
+  cmake -P sycl-proxy.cmake -- <command> [args...]
+]]
+
+set(SYCL_BIN_PATH "@SYCL_BIN_PATH@")
+set(SYCL_COMPILER "@SYCL_COMPILER@")
+
+function(sycl_proxy_exit result)
+    if(result MATCHES "^-?[0-9]+$")
+        if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.18)
+            cmake_language(EXIT ${result})
+        elseif(NOT result EQUAL 0)
+            message(FATAL_ERROR "Command failed with exit code ${result}")
+        endif()
+    else()
+        message(FATAL_ERROR "Command failed: ${result}")
+    endif()
+endfunction()
+
+set(args)
+set(collect_args FALSE)
+
+foreach(index RANGE 0 ${CMAKE_ARGC})
+    if(index GREATER_EQUAL CMAKE_ARGC)
+        break()
+    endif()
+
+    set(arg "${CMAKE_ARGV${index}}")
+
+    if(collect_args)
+        list(APPEND args "${arg}")
+    elseif(arg STREQUAL "--")
+        set(collect_args TRUE)
+    endif()
+endforeach()
+
+if(NOT args)
+    sycl_proxy_exit(0)
+endif()
+
+set(use_sycl_compiler FALSE)
+
+if(SYCL_COMPILER STREQUAL "acpp")
+    set(use_sycl_compiler TRUE)
+else()
+    foreach(arg IN LISTS args)
+        if(arg STREQUAL "-fsycl")
+            set(use_sycl_compiler TRUE)
+            break()
+        endif()
+    endforeach()
+endif()
+
+if(use_sycl_compiler)
+    if(SYCL_BIN_PATH AND IS_DIRECTORY "${SYCL_BIN_PATH}")
+        if(CMAKE_HOST_WIN32)
+            set(ENV{PATH} "${SYCL_BIN_PATH};$ENV{PATH}")
+        else()
+            set(ENV{PATH} "${SYCL_BIN_PATH}:$ENV{PATH}")
+        endif()
+    endif()
+
+    list(POP_FRONT args)
+    execute_process(
+        COMMAND "${SYCL_COMPILER}" ${args}
+        RESULT_VARIABLE result
+        ECHO_OUTPUT_VARIABLE
+        ECHO_ERROR_VARIABLE
+    )
+else()
+    execute_process(
+        COMMAND ${args}
+        RESULT_VARIABLE result
+        ECHO_OUTPUT_VARIABLE
+        ECHO_ERROR_VARIABLE
+    )
+endif()
+
+sycl_proxy_exit("${result}")
