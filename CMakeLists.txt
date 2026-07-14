@@ -143,16 +143,14 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64")
 
     include(FetchContent)
 
-    set(SSE2NEON_REPO "https://github.com/DLTcollab/sse2neon" CACHE STRING "sse2neon URL")
-    set(SSE2NEON_TAG "v1.9.1" CACHE STRING "sse2neon tag")
+    set(SSE2NEON_REPO "git@github.qualcomm.com:fengels/sse2neon.git" CACHE STRING "sse2neon URL")
+    set(SSE2NEON_TAG "f808ac0f1b092f9eec60018e3dd46a71a9ca8292" CACHE STRING "sse2neon tag")
 
     set(PATCH_FILE ${CMAKE_CURRENT_SOURCE_DIR}/patches/sse2neon.patch)
 
     FetchContent_Declare(sse2neon
         GIT_REPOSITORY ${SSE2NEON_REPO}
         GIT_TAG ${SSE2NEON_TAG}
-        PATCH_COMMAND ${GIT_EXECUTABLE} apply --reverse --check ${PATCH_FILE}
-            || ${GIT_EXECUTABLE} apply ${PATCH_FILE}
         CONFIGURE_COMMAND ""
         BUILD_COMMAND ""
     )
